@@ -5,5 +5,5 @@
 因为AuraCharacterBase是一个抽象类，我们不会再里面实现Tick和输入检测等功能，所以我们删掉了之前写的东西
 我们删除了输入组件，我们会在专门的Player类中实现这个功能
 
-##其他
+## 其他
 创建了继承自AuraCharacterBase的角色AuraCharacter 和敌人 AuraEnemy两个类
