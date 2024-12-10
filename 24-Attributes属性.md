@@ -9,3 +9,11 @@
 
 ## 属性值
 属性由两个值组成，一个是基础值Base Value 和当前值 Current Value
+
+当前值是由基础值加上游戏效果Gameplay Effect的结果
+
+但是，例如，当前血量百分比是应该用 当前值/基础值吗？  不是的
+
+我们应该还有一个最大血量值 MaxHP， 应该是基础值HP + 游戏效果 Gameplay Effect / 最大血量值
+
+
