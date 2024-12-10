@@ -61,3 +61,19 @@
 - **使用方法**：开发者只需要定义一次这样的宏，然后就可以通过调用 `ATTRIBUTE_ACCESSORS` 宏为每个属性生成对应的访问器和初始化函数，从而大大减少了重复代码的编写。
 
 这种模式提高了代码的一致性和可维护性，同时也减少了出错的可能性，因为这些常见的操作已经被标准化并且可以通过宏自动处理。
+
+## 使用
+我们复制第二段的注释到代码中
+```
+#define ATTRIBUTE_ACCESSORS(ClassName, PropertyName) \
+	GAMEPLAYATTRIBUTE_PROPERTY_GETTER(ClassName, PropertyName) \
+	GAMEPLAYATTRIBUTE_VALUE_GETTER(PropertyName) \
+	GAMEPLAYATTRIBUTE_VALUE_SETTER(PropertyName) \
+	GAMEPLAYATTRIBUTE_VALUE_INITTER(PropertyName)
+```
+这样，我们只需要使用ATTRIBUTE_ACCESSORS(ClassName, PropertyName) 就可以自动生成下面4段代码，不用重复编写
+
+例如：
+```
+ATTRIBUTE_ACCESSORS(UAuraAttributeSet, Health);
+```
