@@ -64,3 +64,24 @@ else
 ```
 
 这种方式结合了两者的优点，既提供了调试信息也保证了代码的安全性。
+
+# 问题原因
+这里主要是给出了一个问题
+
+在AuraCharacter中，InitAbilityActorInfo()方法中初始化AuraPlayerController是否会导致问题？
+
+这个涉及到多人游戏中，在服务器拥有所有玩家的PlayerController，并且是有效的
+
+玩家在本地会有自己的PlayerController，并且是有效的
+
+但是在本地也存有其他玩家的pawn副本，这些pawn副本没有PlayerController
+
+如果这里使用cheak断言来检查获得的PlayerController，在编译发布版本中，将无法检查这个点是否有效，会导致崩溃
+
+应该使用if()来检查
+
+同样的
+
+在AAuraPlayerController中的BeginPlay()中
+
+也应该使用if来检查Subsystem是否有效
