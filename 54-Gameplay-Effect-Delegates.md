@@ -34,21 +34,42 @@
 例如
 
 ```
-	/** Called when the duration of a gameplay effect has changed 当游戏效果的持续时间发生变化时调用 */
-	virtual void OnGameplayEffectDurationChange(struct FActiveGameplayEffect& ActiveEffect);
+/** Called when the duration of a gameplay effect has changed */
+/** 当游戏效果的持续时间改变时调用 */
+virtual void OnGameplayEffectDurationChange(struct FActiveGameplayEffect& ActiveEffect);
 
-	/** Called on server whenever a GE is applied to self. This includes instant and duration based GEs.每当对自身应用 GE 时，都会在服务器上调用。这包括基于即时和持续时间的 GE */
-	FOnGameplayEffectAppliedDelegate OnGameplayEffectAppliedDelegateToSelf;
+/** Called on server whenever a GE is applied to self. This includes instant and duration based GEs. */
+/** 每当对自身应用 GE 时，都会在服务器上调用。这包括基于即时和持续时间的 GE*/
+FOnGameplayEffectAppliedDelegate OnGameplayEffectAppliedDelegateToSelf;
 
-	/** Called on server whenever a GE is applied to someone else. This includes instant and duration based GEs. */
-	FOnGameplayEffectAppliedDelegate OnGameplayEffectAppliedDelegateToTarget;
+/** Called on server whenever a GE is applied to someone else. This includes instant and duration based GEs. */
+/** 每当对他人应用 GE 时，都会在服务器上调用。这包括基于即时和持续时间的 GE */
+FOnGameplayEffectAppliedDelegate OnGameplayEffectAppliedDelegateToTarget;
 
-	/** Called on both client and server whenever a duration based GE is added (E.g., instant GEs do not trigger this). */
-	FOnGameplayEffectAppliedDelegate OnActiveGameplayEffectAddedDelegateToSelf;
+/** Called on both client and server whenever a duration based GE is added (E.g., instant GEs do not trigger this). */
+/** 每当添加基于持续时间的通用信息时，客户端和服务器都会调用（例如，即时通用信息不会触发此功能）*/
+FOnGameplayEffectAppliedDelegate OnActiveGameplayEffectAddedDelegateToSelf;
 
-	/** Called on server whenever a periodic GE executes on self */
-	FOnGameplayEffectAppliedDelegate OnPeriodicGameplayEffectExecuteDelegateOnSelf;
+/** Called on server whenever a periodic GE executes on self */
+/** 每当在自身上执行周期性 GE 时，在服务器上调用 */
+FOnGameplayEffectAppliedDelegate OnPeriodicGameplayEffectExecuteDelegateOnSelf;
 
-	/** Called on server whenever a periodic GE executes on target */
-	FOnGameplayEffectAppliedDelegate OnPeriodicGameplayEffectExecuteDelegateOnTarget;
+/** Called on server whenever a periodic GE executes on target */
+/** 每当在目标机上执行周期性 GE 时，在服务器上调用 */
+FOnGameplayEffectAppliedDelegate OnPeriodicGameplayEffectExecuteDelegateOnTarget;
 ```
+# 示例
+我们尝试来使用
+```
+/** Called on server whenever a GE is applied to self. This includes instant and duration based GEs. */
+/** 每当对自身应用 GE 时，都会在服务器上调用。这包括基于即时和持续时间的 GE*/
+FOnGameplayEffectAppliedDelegate OnGameplayEffectAppliedDelegateToSelf;
+```
+
+点击FOnGameplayEffectAppliedDelegate 跳转到
+```
+/** Delegate for when an effect is applied */
+DECLARE_MULTICAST_DELEGATE_ThreeParams(FOnGameplayEffectAppliedDelegate, UAbilitySystemComponent*, const FGameplayEffectSpec&, FActiveGameplayEffectHandle);
+```
+
+我们需要创建一个对应的方法来绑定这个delegate委托
