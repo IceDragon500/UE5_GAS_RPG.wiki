@@ -82,3 +82,79 @@ enum class EAbilityTaskWaitState : uint8
 
 // ...（后续类定义中的注释翻译从略，因用户仅要求翻译文件中的注释部分）
 ```
+
+```cpp
+// 声明一个蓝图可调用的静态工厂函数，用于创建 UTargetDataUnderMouse 实例
+UFUNCTION(
+    BlueprintCallable, 
+    Category = "Ability Task", 
+    meta = (
+        DisplayName = "TargetDataUnderMouse",   // 蓝图节点显示名称
+        HidePin = "OwningAbility",             // 隐藏 OwningAbility 参数引脚
+        DefaultToSelf = "OwningAbility"        // 默认参数值为调用此函数的 Ability 自身
+    )
+)
+static UTargetDataUnderMouse* CreateTargetDataUnderMouse(UGameplayAbility* OwningAbility);
+
+//--------------------------------------------------
+// 代码解析：
+//--------------------------------------------------
+
+1. **核心作用**
+   - 这是一个 **静态工厂函数**，用于创建继承自 `AbilityTask` 的子类 `UTargetDataUnderMouse` 的实例。
+   - 遵循 AbilityTask 的设计规范：通过工厂函数初始化任务，而不是直接调用构造函数。
+
+2. **关键参数解析**
+   - **`OwningAbility`**: 
+     - 表示创建此任务的 **宿主 GameplayAbility**。
+     - 通过 `DefaultToSelf` 元数据，蓝图调用时此参数会自动绑定到当前执行 Ability 的实例，无需手动连线。
+
+   - **`HidePin`**:
+     - 在蓝图中隐藏 `OwningAbility` 参数的输入引脚，简化节点外观。
+     - 开发者只需关注任务逻辑参数，无需显式传递所属 Ability。
+
+3. **设计模式**
+   - **工厂模式**:
+     ```cpp
+     // 示例实现（在 .cpp 文件中）
+     UTargetDataUnderMouse* UTargetDataUnderMouse::CreateTargetDataUnderMouse(UGameplayAbility* OwningAbility) {
+         UTargetDataUnderMouse* Task = NewAbilityTask<UTargetDataUnderMouse>(OwningAbility);
+         // 可在此初始化任务的默认参数
+         return Task;
+     }
+     ```
+     - 通过 `NewAbilityTask` 模板函数创建实例，并绑定到传入的 `OwningAbility`。
+     - 确保任务生命周期与 Ability 同步，避免悬空指针。
+
+4. **蓝图使用示例**
+   - 在 GameplayAbility 蓝图中，通过 **右键搜索 "TargetDataUnderMouse"**，即可调用此节点。
+   - 节点外观简化：
+     ```
+     [TargetDataUnderMouse] → (输出 Task 实例)
+     ```
+   - 无需手动连接 `OwningAbility` 参数，自动绑定当前 Ability。
+
+5. **底层机制**
+   - **`AbilityTask` 与 `GameplayAbility` 的绑定**:
+     - 任务通过 `AbilitySystemComponent` 注册到宿主 Ability。
+     - 任务可访问 Ability 的上下文（如 `ActorInfo`、`AbilitySpecHandle`）。
+   - **预测与同步**:
+     - 若 Ability 启用预测（Prediction），任务会自动处理网络同步逻辑。
+     - 在 `Activate()` 中实现核心逻辑，如检测鼠标位置并生成 `TargetData`。
+
+6. **典型应用场景**
+   - 在技能需要 **实时获取鼠标位置** 时使用（如瞄准类技能）。
+   - 示例代码片段：
+     ```cpp
+     void UMyAbility::ActivateAbility() {
+         UTargetDataUnderMouse* Task = UTargetDataUnderMouse::CreateTargetDataUnderMouse(this);
+         Task->OnTargetDataReady.AddDynamic(this, &UMyAbility::HandleMouseData);
+         Task->Activate();
+     }
+     ```
+     - 通过委托 `OnTargetDataReady` 异步获取鼠标目标数据。
+
+---
+
+**总结**：  
+此代码定义了一个符合 AbilityTask 规范的工厂函数，用于创建与宿主 GameplayAbility 绑定的鼠标目标数据任务。通过隐藏参数和默认绑定简化蓝图调用，是 UE GameplayAbilitySystem 中实现异步任务的标准模式。
